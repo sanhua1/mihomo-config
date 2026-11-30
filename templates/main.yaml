@@ -584,14 +584,6 @@ rule-providers:
     path: ./ruleset/ProxyGFWlist.list
     interval: 86400
 
-  ChinaDomain:
-    type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaDomain.list
-    path: ./ruleset/ChinaDomain.list
-    interval: 86400
-
   ChinaCompanyIp:
     type: http
     behavior: classical
@@ -640,6 +632,12 @@ rules:
   - DOMAIN-SUFFIX,jarimedical.com,🏠 固定直连
   - DOMAIN-SUFFIX,cdntips.net,🏠 固定直连
   - DOMAIN-SUFFIX,cdntips.com,🏠 固定直连
+  # 国内新晋大流量 CDN 与微软大体积下载兜底直连，防止旧版 GeoSite 或误切代理消耗节点流量
+  - DOMAIN-SUFFIX,doubao.com,🏠 固定直连
+  - DOMAIN-SUFFIX,vlabstatic.com,🏠 固定直连
+  - DOMAIN-SUFFIX,dl.delivery.mp.microsoft.com,🏠 固定直连
+  - DOMAIN-SUFFIX,download.visualstudio.microsoft.com,🏠 固定直连
+  - DOMAIN-SUFFIX,download.microsoft.com,🏠 固定直连
   - DOMAIN-KEYWORD,gitee,🏠 固定直连
   - DOMAIN-SUFFIX,openxlab.org.cn,🚀 固定代理
   - DOMAIN-KEYWORD,bili,🏠 固定直连
@@ -695,7 +693,8 @@ rules:
   - RULE-SET,PrivateTracker,🎯 全球直连
   - RULE-SET,Download,🎯 全球直连
   - RULE-SET,ProxyGFWlist,✈️ 节点选择
-  - RULE-SET,ChinaDomain,🎯 全球直连
+  # 复用 DNS 已加载的 GeoSite cn 索引做国内域名全量直连
+  - GEOSITE,cn,🎯 全球直连
   - RULE-SET,ChinaCompanyIp,🎯 全球直连
   - RULE-SET,ChinaIp,🎯 全球直连
   - GEOIP,CN,🎯 全球直连,no-resolve

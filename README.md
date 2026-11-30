@@ -43,7 +43,8 @@ Sub-Store 当前实现会把所选订阅或组合订阅生成的节点写入 `pr
 - `templates/main.yaml` 不含 `proxies` 和 `proxy-providers`，也不含任何真实节点。
 - `✈️ 节点选择` 不按国家或地区分类，只排除流量、到期时间、官网等非节点条目。
 - `🏠 固定直连` 只含 `DIRECT`，`🚀 固定代理` 只引用 `✈️ 节点选择`，用于覆盖后续规则。
-- 固定规则位于 `rules` 最顶部；当前 `qidian.com`、`090227.xyz`、`jarimedical.com`、`cdntips.net`、`cdntips.com` 以及包含 `bili` 或 `gitee` 的域名固定直连，包含 `mineru` 或 `micuapi` 的域名固定走代理。关键词只匹配域名，不匹配网页内容。
+- 固定规则位于 `rules` 最顶部；当前 `qidian.com`、`090227.xyz`、`jarimedical.com`、`cdntips.net`、`cdntips.com`、高频大流量国内/微软下载 CDN 兜底域名（`doubao.com`、`vlabstatic.com`、`dl.delivery.mp.microsoft.com`、`download.visualstudio.microsoft.com`、`download.microsoft.com`）以及包含 `bili` 或 `gitee` 的域名固定直连，包含 `mineru` 或 `micuapi` 的域名固定走代理。关键词只匹配域名，不匹配网页内容。
+- 底部国内域名分流使用 `GEOSITE,cn` 替代原精简 `ChinaDomain` 规则集，直接复用 DNS `geosite:private,cn` 已加载的 `GeoSite.dat` 索引，保持 DNS 解析与分流同源对齐。
 - `🎥 观影` 匹配 `uhdgo.com`、`uhdnow.com`、`pro.emby.moe`、`cfroute.dingone.top` 及其子域名，其中 `cfroute.dingone.top` 规则须位于 `dingone.top` 规则之前；节点过滤条件与 `✈️ 节点选择` 保持一致。
 - `英雄联盟登录` 不按地区过滤节点，使用与 `✈️ 节点选择` 相同的非节点排除条件。Riot 登录域名及客户端、游戏进程（含 macOS 的 `Riot Client` 及其 Helper）交给该组；`英雄联盟下载` 同样列出全部有效节点和 `DIRECT`，接管 `riotcdn.net`、`rgpub.io`、`featureassets.org`、`prodregistryv2.org` 等更新与资源下载域名，规则优先于登录规则；`151.106.0.0/16`、`13.214.0.0/16` 的 UDP 流量优先固定直连，TCP 不受这两条直连规则影响。
 - `📈 网络测试` 可直接选择与 `✈️ 节点选择` 相同的全部有效节点，保留“🎯 全球直连”和“✈️ 节点选择”选项，默认直连。
