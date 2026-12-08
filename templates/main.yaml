@@ -68,12 +68,16 @@ tun:
   # 防止 Windows 多网卡并发 DNS 及局域网网关 DNS 绕过 TUN
   strict-route: true
 
-  # 网易 UU 双开 · 系统路由（先启动 UU 加速，再开启 Clash TUN）
-  # 下方列出 Clash TUN 接管的地址。交给系统路由的网段集中列于此处。
+  # 网易 UU 双开 + 私网/局域网排除 · 系统路由（先启动 UU 加速，再开启 Clash TUN）
+  # 下方列出 Clash TUN 接管的公网 IPv4 及 Fake-IP（198.18.0.0/16）地址，
+  # 并将以下网段交回系统路由，避免重启或切网时接管内网网关、DHCP 广播与虚拟组网：
+  #   私网/保留地址  0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10(Tailscale/CGNAT),
+  #                  127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16,
+  #                  224.0.0.0/4, 240.0.0.0/4
   #   台服登录       163.163.0.0/16
   #   台服对战       151.106.0.0/16
   #   候选对战网段   13.214.0.0/16
-  # 已进入 Mihomo 的游戏连接见下方「英雄联盟分流」。
+  # 同时保持前缀严格长于 UU 的 8 条基础路由。已进入 Mihomo 的游戏连接见下方「英雄联盟分流」。
   route-address:
     - 1.0.0.0/9
     - 1.128.0.0/9
@@ -81,7 +85,8 @@ tun:
     - 3.0.0.0/8
     - 4.0.0.0/7
     - 6.0.0.0/7
-    - 8.0.0.0/6
+    - 8.0.0.0/7
+    - 11.0.0.0/8
     - 12.0.0.0/8
     - 13.0.0.0/9
     - 13.128.0.0/10
@@ -97,7 +102,16 @@ tun:
     - 32.0.0.0/4
     - 48.0.0.0/4
     - 64.0.0.0/3
-    - 96.0.0.0/3
+    - 96.0.0.0/6
+    - 100.0.0.0/10
+    - 100.128.0.0/9
+    - 101.0.0.0/8
+    - 102.0.0.0/7
+    - 104.0.0.0/5
+    - 112.0.0.0/5
+    - 120.0.0.0/6
+    - 124.0.0.0/7
+    - 126.0.0.0/8
     - 128.0.0.0/4
     - 144.0.0.0/6
     - 148.0.0.0/7
@@ -122,9 +136,36 @@ tun:
     - 163.176.0.0/12
     - 163.192.0.0/10
     - 164.0.0.0/6
-    - 168.0.0.0/5
+    - 168.0.0.0/8
+    - 169.0.0.0/9
+    - 169.128.0.0/10
+    - 169.192.0.0/11
+    - 169.224.0.0/12
+    - 169.240.0.0/13
+    - 169.248.0.0/14
+    - 169.252.0.0/15
+    - 169.255.0.0/16
+    - 170.0.0.0/7
+    - 172.0.0.0/12
+    - 172.32.0.0/11
+    - 172.64.0.0/10
+    - 172.128.0.0/9
+    - 173.0.0.0/8
+    - 174.0.0.0/7
     - 176.0.0.0/4
-    - 192.0.0.0/2
+    - 192.0.0.0/9
+    - 192.128.0.0/11
+    - 192.160.0.0/13
+    - 192.169.0.0/16
+    - 192.170.0.0/15
+    - 192.172.0.0/14
+    - 192.176.0.0/12
+    - 192.192.0.0/10
+    - 193.0.0.0/8
+    - 194.0.0.0/7
+    - 196.0.0.0/6
+    - 200.0.0.0/5
+    - 208.0.0.0/4
 
 # fake-ip DNS：国内域名走国内 DoH 直连，其余域名走境外 DoH 并经代理发出
 dns:
@@ -147,19 +188,25 @@ dns:
     - +.cn.ntp.org.cn
     - +.market.xiaomi.com
     - localhost.ptlogin2.qq.com
-    - "*.msftncsi.com"
-    - www.msftconnecttest.com
+    - "+.msftncsi.com"
+    - "+.msftconnecttest.com"
   default-nameserver:
     - https://223.5.5.5/dns-query
     - https://1.12.12.12/dns-query
   direct-nameserver:
-    - https://doh.pub/dns-query
-    - https://dns.alidns.com/dns-query
+    - https://223.5.5.5/dns-query
+    - https://1.12.12.12/dns-query
   direct-nameserver-follow-policy: false
   proxy-server-nameserver:
-    - https://doh.pub/dns-query
-    - https://dns.alidns.com/dns-query
+    - https://223.5.5.5/dns-query
+    - https://1.12.12.12/dns-query
   nameserver-policy:
+    "+.msftncsi.com":
+      - https://223.5.5.5/dns-query
+      - https://1.12.12.12/dns-query
+    "+.msftconnecttest.com":
+      - https://223.5.5.5/dns-query
+      - https://1.12.12.12/dns-query
     "+.115.com": https://223.5.5.5/dns-query
     "geosite:private,cn":
       - https://doh.pub/dns-query
@@ -602,6 +649,10 @@ rule-providers:
 
 # 自定义规则置顶，后接 ACL4SSR 分流
 rules:
+  # Windows NCSI 联网检测直连，防止开机或切网时代理未就绪导致误判“无 Internet”并触发 WLAN 自动断开重连
+  - DOMAIN-SUFFIX,msftconnecttest.com,DIRECT
+  - DOMAIN-SUFFIX,msftncsi.com,DIRECT
+
   # 英雄联盟分流
   # UU 双开使用上方的系统路由。进入 Mihomo 的对局 UDP 由以下规则直连。
   # 这两条规则优先于 Riot 域名及进程规则。
